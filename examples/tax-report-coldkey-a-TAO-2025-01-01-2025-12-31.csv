@@ -1,0 +1,5 @@
+Coldkey,Block number,Timestamp,Network,Token,Transaction type,Debit amount,Credit amount,Extrinsic ID,Additional data,Total balance,Free balance,Staked balance,Locked balance,Reserved balance,Token price in USD,Token price in TAO,Daily income,Daily income USD,Date
+wallet,block,2025-02-15T12:00:00.001+00:00,finney,TAO,,,,,,0,0,0,0,0,,1,,,2025-02-15
+wallet,block,2025-02-15T12:00:00.001+00:00,finney,TAO,transfer_in,,1.0,extrinsic,data,,,,,,,1,,,
+wallet,block,2025-02-15T12:00:00.001+00:00,finney,TAO,fee,0.00005,,extrinsic,root_staking_fee,,,,,,,1,,,
+wallet,block,2025-02-15T12:00:00.001+00:00,finney,TAO,token_swap,1.0,,extrinsic,SN8,,,,,,,1,,,
