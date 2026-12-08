@@ -17,7 +17,7 @@ import json
 import os
 import time
 
-from archive_node import account, alpha_price_tao, block_hash, cache_path, day_end_blocks, stake_info
+from archive_node import account, alpha_price_tao, block_hash, cache_path, day_end_blocks, has_staking_hotkeys, stake_info
 from coldkeys import resolve
 
 
@@ -45,7 +45,7 @@ def main():
             try:
                 h = block_hash(n)
                 t = time.time()
-                si = stake_info(pk, h)
+                si = stake_info(pk, h) if has_staking_hotkeys(pk, h) else []
                 nonce, free = account(pk, h)
                 prices = {str(nu): alpha_price_tao(nu, h) for nu in sorted({x[1] for x in si})}
             except Exception as e:  # keep going; rerun to fill gaps

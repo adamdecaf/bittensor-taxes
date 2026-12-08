@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Find the coldkey's own extrinsics and decode their events (archive node).
+"""Find blocks where the coldkey's nonce or free balance changed, and decode their events.
 
-The account nonce only changes when the coldkey itself signs an extrinsic, so
-between two daily snapshots whose nonce differs we bisect to the exact blocks.
-Incoming transfers from others do NOT change the nonce and are not found here.
+The account nonce only changes when the coldkey itself signs an extrinsic. The
+free balance also changes when TAO is received from another account. Between
+two daily snapshots whose (nonce, free) differ we bisect to the exact blocks,
+so the coldkey's own extrinsics AND incoming TAO transfers are found.
+Incoming alpha stake moved in from another coldkey changes neither value and
+is not found here (income.py cannot tell it from emission; see the README).
 
 Usage:
   python tools/archive/events.py --label coldkey-a [--wallets wallets.json]
@@ -21,21 +24,22 @@ from archive_node import ARCHIVE_URL, account, block_hash, cache_path
 from coldkeys import resolve
 
 
-def nonce_at(pk, n):
-    return account(pk, block_hash(n))[0]
+def state_at(pk, n):
+    """(nonce, free_rao) at block n."""
+    return account(pk, block_hash(n))
 
 
-def find_nonce_blocks(pk, lo, hi, n_lo, n_hi, out):
-    """Collect blocks b in (lo, hi] where nonce(b) > nonce(b-1)."""
-    if n_lo == n_hi:
+def find_change_blocks(pk, lo, hi, s_lo, s_hi, out):
+    """Collect blocks b in (lo, hi] where (nonce, free)(b) != (nonce, free)(b-1)."""
+    if s_lo == s_hi:
         return
     if hi - lo == 1:
         out.append(hi)
         return
     m = (lo + hi) // 2
-    n_m = nonce_at(pk, m)
-    find_nonce_blocks(pk, lo, m, n_lo, n_m, out)
-    find_nonce_blocks(pk, m, hi, n_m, n_hi, out)
+    s_m = state_at(pk, m)
+    find_change_blocks(pk, lo, m, s_lo, s_m, out)
+    find_change_blocks(pk, m, hi, s_m, s_hi, out)
 
 
 def mentions(attrs, ss58, pk_hex):
@@ -62,10 +66,10 @@ def main():
     s = SubstrateInterface(url=ARCHIVE_URL)
     for prev, day in zip(days, days[1:]):
         A, B = snaps[prev], snaps[day]
-        if A["nonce"] == B["nonce"] or day in out:
+        if (A["nonce"], A["free"]) == (B["nonce"], B["free"]) or day in out:
             continue
         blocks = []
-        find_nonce_blocks(pk, A["block"], B["block"], A["nonce"], B["nonce"], blocks)
+        find_change_blocks(pk, A["block"], B["block"], (A["nonce"], A["free"]), (B["nonce"], B["free"]), blocks)
         evs = []
         for blk in blocks:
             h = block_hash(blk)
@@ -77,7 +81,7 @@ def main():
                                 "attrs": ev["attributes"]})
         out[day] = evs
         json.dump(out, open(fn, "w"), default=str)
-        print(day, len(blocks), "extrinsic blocks,", len(evs), "events", flush=True)
+        print(day, len(blocks), "changed blocks,", len(evs), "events", flush=True)
 
 
 if __name__ == "__main__":

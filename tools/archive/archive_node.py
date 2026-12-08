@@ -121,6 +121,12 @@ def account(pk_hex: str, h: str):
     return int.from_bytes(b[0:4], "little"), int.from_bytes(b[16:32], "little")
 
 
+def has_staking_hotkeys(pk_hex: str, h: str) -> bool:
+    """Cheap storage read: False means the coldkey has never staked as of block h,
+    so the (much costlier) stake-info runtime call can be skipped."""
+    return _storage(_pfx("SubtensorModule", "StakingHotkeys") + _b2_128_concat(bytes.fromhex(pk_hex)), h) is not None
+
+
 def alpha_price_tao(netuid: int, h: str) -> float:
     if netuid == 0:
         return 1.0
