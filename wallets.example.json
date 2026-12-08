@@ -1,0 +1,6 @@
+{
+  "wallets": [
+    {"label": "coldkey-a", "coldkey": "REPLACE_WITH_YOUR_SS58_COLDKEY_A"},
+    {"label": "miner-b", "coldkey": "REPLACE_WITH_YOUR_SS58_COLDKEY_B", "business": true}
+  ]
+}

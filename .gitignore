@@ -30,3 +30,13 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# bittensor-taxes: private data (never commit coldkeys, reports, keys).
+# Anchor to the repo root so internal/wallets/wallets.go is not ignored.
+/wallets.*
+!/wallets.example.json
+.cache/
+out/
+*.env
+tax-report-*.csv
+!examples/*.csv
