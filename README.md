@@ -92,6 +92,19 @@ Without a key, the tool reads saved account snapshots from `--snapshots/<label>.
 
 The output is labeled **ESTIMATE** and is a lower bound. It is wrong if stake was added, removed, or moved. Realized gains and basis are reported as **unknown**, never as zero, and Form 8949-shaped CSVs are refused.
 
+### Free alternative: public archive node
+
+If you don't want a paid Taostats plan, [`tools/archive/`](tools/archive/README.md)
+has Python scripts that rebuild daily staking income, stake/unstake swap legs,
+and transfers from the public archive node `wss://archive.chain.opentensor.ai:443`
+(no key). The archive node rate-limits historical reads, so run one wallet at a
+time; runs are resumable.
+
+Taostats also has a **free** API key (sign in at <https://taostats.io/pro/>, then
+Create API key; 5 credits/minute, 10,000 credits/month), but free-plan tax data
+only covers the last 6 months. The **Power** plan ($9/month) covers 24 months of
+tax reports. See the tools README for details and the known gaps.
+
 ### Exit codes
 
 `0` ok, `1` error, `2` bad flags, `3` unknown Taostats transaction type (a hard data gap; the results are unreliable).

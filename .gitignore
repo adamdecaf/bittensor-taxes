@@ -35,8 +35,18 @@ go.work.sum
 # Anchor to the repo root so internal/wallets/wallets.go is not ignored.
 /wallets.*
 !/wallets.example.json
+# ...and any private wallets file placed in a subdirectory (e.g. tools/archive/).
+**/wallets.json
+**/wallets.yaml
+**/wallets.yml
+*.csv
+!internal/pricehistory/*.csv
 .cache/
 out/
 *.env
-tax-report-*.csv
 !examples/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
