@@ -13,7 +13,7 @@ not tax advice.
 | Free balance, nonce | archive node | `state_getStorage System.Account` |
 | Subnet alpha price in TAO | archive node | `SubtensorModule.SubnetTAO / SubnetAlphaIn` |
 | Last block of each UTC day | archive node | `Timestamp.Now` binary search |
-| The coldkey's own extrinsics | archive node | bisect on nonce changes, then decode block events |
+| The coldkey's own extrinsics and incoming TAO | archive node | bisect on nonce / free-balance changes, then decode block events |
 | TAO/USD per UTC day | repo | `internal/pricehistory/tao-usd-max.csv` |
 
 The runtime API is used instead of raw stake storage because the storage layout
@@ -91,9 +91,14 @@ out of a subnet pool and are dropped from the transfers list.
 
 ## Known gaps vs the Taostats tax report
 
-- The nonce only changes for extrinsics the coldkey signs, so transfers or stake
-  **received from others** are not found by `events.py`. Compare free-balance
-  changes between snapshots to spot them.
+- `events.py` bisects on the coldkey's nonce **and** free balance, so its own
+  extrinsics and incoming TAO transfers are found. Alpha stake moved in from
+  another coldkey (for example miner payouts sent as stake transfers) changes
+  neither, so it is not found by `events.py`. `income.py` counts it as income
+  because it is stake not explained by own events. Cross-check it with the
+  Taostats `/v1/subnets/stake-events` rows where `is_transfer` is true if you have a key.
+- Snapshots skip the costly stake-info call while the coldkey has never staked
+  (cheap `StakingHotkeys` storage check), so empty periods are fast.
 - Unclaimed root rewards (root validator baskets) are not counted.
 - Transaction fees and swap fees are captured in the events cache but not yet
   written as separate fee rows.
