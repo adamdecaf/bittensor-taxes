@@ -43,8 +43,21 @@ def find_change_blocks(pk, lo, hi, s_lo, s_hi, out):
 
 
 def mentions(attrs, ss58, pk_hex):
+    """True if the event attributes mention the coldkey (ss58 or 32-byte public key).
+
+    The comparison is case-insensitive: the attributes JSON is lowercased, so the
+    needles are lowercased too. Comparing the mixed-case ss58 against the
+    lowercased JSON never matched, which produced empty events files.
+    """
     js = json.dumps(attrs, default=str).lower()
-    return ss58 in js or pk_hex in js.replace("0x", "")
+    if ss58 and ss58.lower() in js:
+        return True
+    if isinstance(pk_hex, (bytes, bytearray)):
+        pk_hex = pk_hex.hex()
+    pk = (pk_hex or "").lower()
+    if pk.startswith("0x"):
+        pk = pk[2:]
+    return bool(pk) and pk in js.replace("0x", "")
 
 
 def main():

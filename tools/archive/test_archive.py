@@ -71,3 +71,32 @@ class TestIncome(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMentions(unittest.TestCase):
+    """Regression: mentions() lowercased the attrs JSON but compared the mixed-case ss58."""
+
+    # Well-known public development account (Substrate "Alice"), not a real wallet.
+    ALICE = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+    ALICE_PK = "d43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d"
+
+    def setUp(self):
+        from events import mentions
+        self.mentions = mentions
+
+    def test_mixed_case_ss58_in_dict_attrs(self):
+        self.assertTrue(any(c.isupper() for c in self.ALICE))
+        attrs = {"from": "5SomeoneElse", "to": self.ALICE, "amount": 1}
+        self.assertTrue(self.mentions(attrs, self.ALICE, self.ALICE_PK))
+
+    def test_mixed_case_ss58_in_list_attrs(self):
+        self.assertTrue(self.mentions([self.ALICE, "hotkey", 1, 2, 9], self.ALICE, self.ALICE_PK))
+
+    def test_pk_hex_case_insensitive(self):
+        attrs = {"who": "0x" + self.ALICE_PK.upper()}
+        self.assertTrue(self.mentions(attrs, "5NoMatch", self.ALICE_PK))
+        self.assertTrue(self.mentions(attrs, "5NoMatch", "0x" + self.ALICE_PK))
+
+    def test_not_mentioned(self):
+        self.assertFalse(self.mentions({"from": "5SomeoneElse"}, self.ALICE, self.ALICE_PK))
+        self.assertFalse(self.mentions({"from": "5SomeoneElse"}, "", ""))
